@@ -1,0 +1,23 @@
+{% extends 'shopapp/base.html' %}
+
+{% block title %}Главная страница магазина{% endblock %}
+
+{% block header %}Каталог товаров{% endblock %}
+
+{% block content %}
+    <p>Всего товаров: {{ products|length }}</p>
+    <p>Покупатель: {{ customer_name|capfirst }}</p>
+    <p>Комментарий: {{ note|default:"Без комментария" }}</p>
+
+    {% if products %}
+        <ul>
+            {% for product in products %}
+                <li>
+                    {{ product.name|capfirst }} — {{ product.price|floatformat:2 }} руб.
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Товаров пока нет.</p>
+    {% endif %}
+{% endblock %}
