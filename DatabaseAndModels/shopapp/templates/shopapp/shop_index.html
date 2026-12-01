@@ -1,0 +1,12 @@
+{% extends 'shopapp/base.html' %}
+
+{% block title %}Главная страница{% endblock %}
+
+{% block header %}Разделы магазина{% endblock %}
+
+{% block content %}
+    <ul>
+        <li><a href="{% url 'shopapp:products_list' %}">Список продуктов</a></li>
+        <li><a href="{% url 'shopapp:orders_list' %}">Список заказов</a></li>
+    </ul>
+{% endblock %}
