@@ -1,0 +1,26 @@
+{% extends 'shopapp/base.html' %}
+
+{% block title %}Список продуктов{% endblock %}
+
+{% block header %}Продукты{% endblock %}
+
+{% block content %}
+    {% if products %}
+        <p>Всего товаров: {{ products|length }}</p>
+        <ul>
+            {% for product in products %}
+                <li>
+                    <strong>{{ product.name }}</strong> — {{ product.price }} руб.
+                    {% if product.discount %}
+                        (скидка {{ product.discount }}%)
+                    {% endif %}
+                    {% if product.description %}
+                        — {{ product.description }}
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Продуктов пока нет.</p>
+    {% endif %}
+{% endblock %}
