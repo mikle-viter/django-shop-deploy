@@ -1,0 +1,32 @@
+{% extends 'shopapp/base.html' %}
+
+{% block title %}Список заказов{% endblock %}
+
+{% block header %}Заказы{% endblock %}
+
+{% block content %}
+    {% if orders %}
+        <ul>
+            {% for order in orders %}
+                <li>
+                    Заказ #{{ order.pk }} |
+                    Покупатель: {{ order.user.username }} |
+                    Промокод: {{ order.promocode|default:"—" }} |
+                    Адрес: {{ order.delivery_address|default:"не указан" }}
+                    <div>
+                        Товары:
+                        <ul>
+                            {% for product in order.products.all %}
+                                <li>{{ product.name }} ({{ product.price }} руб.)</li>
+                            {% empty %}
+                                <li>Товары не указаны</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Заказов пока нет.</p>
+    {% endif %}
+{% endblock %}
