@@ -28,6 +28,8 @@
 
     </div>
   {% else %}
-    <h3>No orders yet</h3>
+    <h3>Еще нет заказов</h3>
   {% endif %}
+
+  <a href="{% url 'shopapp:order_create' %}" target="_self">Создать новый заказ</a>
 {% endblock %}

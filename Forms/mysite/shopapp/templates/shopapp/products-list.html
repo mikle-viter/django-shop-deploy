@@ -19,6 +19,8 @@
     </div>
 
   {% else %}
-    <h3>No products yet</h3>
+    <h3>Еще нет продуктов</h3>
   {% endif %}
+
+  <a href="{% url 'shopapp:product_create' %}" target="_self">Создать новый продукт</a>
 {% endblock %}
