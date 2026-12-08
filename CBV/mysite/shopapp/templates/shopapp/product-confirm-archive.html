@@ -1,0 +1,18 @@
+{% extends 'shopapp/base.html' %}
+
+{% block title %}
+  Confirm archive {{ product.name }}
+{% endblock %}
+
+{% block body %}
+  <h1>Are you sure you want to archive product "{{ product.name }}"?</h1>
+  <div>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit">Archive</button>
+    </form>
+  </div>
+  <div>
+    <a href="{% url 'shopapp:product_details' pk=product.pk %}">Cancel</a>
+  </div>
+{% endblock %}
