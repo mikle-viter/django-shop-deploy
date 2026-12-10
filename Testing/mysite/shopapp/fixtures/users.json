@@ -1,0 +1,20 @@
+[
+{
+  "model": "auth.user",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$1500000$i6M3C55tOyt9tWxrFkJ6Qg$fmkpb17DjXs8t7XkOcaqWAzT1UK/MxOLo4iwbvKuKKI=",
+    "last_login": "2026-12-10T14:09:01.973Z",
+    "is_superuser": true,
+    "username": "admin",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-12-10T14:04:23.442Z",
+    "groups": [],
+    "user_permissions": []
+  }
+}
+]
