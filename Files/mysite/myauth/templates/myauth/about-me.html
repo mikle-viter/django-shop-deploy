@@ -4,17 +4,36 @@
   About me
 {% endblock %}
 
-
 {% block body %}
   <h1>User info</h1>
   {% if user.is_authenticated %}
     <h2>Detail</h2>
+    {% if profile.avatar %}
+      <div>
+        <img src="{{ profile.avatar.url }}" alt="{{ user.username }} avatar" width="150">
+      </div>
+    {% else %}
+      <p>No avatar yet.</p>
+    {% endif %}
     <p>Username: {{ user.username }}</p>
     <p>First name: {{ user.first_name }}</p>
     <p>Last name: {{ user.last_name }}</p>
     <p>Email: {{ user.email }}</p>
-    <p>Bio: {{ user.profile.bio }}</p>
+    <p>Bio: {{ profile.bio }}</p>
+
+    <h2>Update avatar and bio</h2>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Save</button>
+    </form>
+
+    <form method="post" action="{% url 'myauth:logout' %}">
+      {% csrf_token %}
+      <button type="submit">Logout</button>
+    </form>
   {% else %}
     <h2>User is anonymous</h2>
+    <a href="{% url 'myauth:login' %}">Login</a>
   {% endif %}
 {% endblock %}
