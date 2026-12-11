@@ -1,0 +1,13 @@
+[
+  {
+    "model": "shopapp.order",
+    "pk": 1,
+    "fields": {
+      "delivery_address": "123 Test Street, Apt 4",
+      "promocode": "TESTCODE2026",
+      "created_at": "2026-12-08T16:46:00Z",
+      "user": 1,
+      "products": [1, 2]
+    }
+  }
+]
