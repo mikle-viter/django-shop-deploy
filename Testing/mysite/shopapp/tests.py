@@ -76,6 +76,8 @@ class OrdersExportTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertIn("orders", data)
+        self.assertGreater(len(data["orders"]), 0)
+        self.assertGreater(len(data["orders"][0]["products"]), 0)
 
         expected_orders = [
             {
