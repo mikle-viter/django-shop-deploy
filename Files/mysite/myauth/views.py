@@ -1,17 +1,76 @@
+from django.contrib.auth import authenticate, login
 from django.contrib.auth.decorators import login_required, permission_required, user_passes_test
 from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.models import User
 from django.contrib.auth.views import LogoutView
 from django.http import HttpRequest, HttpResponse, JsonResponse
-from django.contrib.auth import authenticate, login
-from django.urls import reverse_lazy
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse, reverse_lazy
 from django.views import View
-from django.views.generic import TemplateView, CreateView
+from django.views.generic import CreateView, DetailView, ListView, TemplateView, UpdateView
 
+from .forms import ProfileUpdateForm
 from .models import Profile
 
 
-class AboutMeView(TemplateView):
+class AboutMeView(LoginRequiredMixin, View):
     template_name = "myauth/about-me.html"
+
+    def get(self, request: HttpRequest) -> HttpResponse:
+        profile, _ = Profile.objects.get_or_create(user=request.user)
+        form = ProfileUpdateForm(instance=profile)
+        return render(
+            request,
+            self.template_name,
+            {"profile": profile, "form": form},
+        )
+
+    def post(self, request: HttpRequest) -> HttpResponse:
+        profile, _ = Profile.objects.get_or_create(user=request.user)
+        form = ProfileUpdateForm(
+            request.POST,
+            request.FILES,
+            instance=profile,
+        )
+        if form.is_valid():
+            form.save()
+            return redirect("myauth:about-me")
+        return render(
+            request,
+            self.template_name,
+            {"profile": profile, "form": form},
+        )
+
+
+class UsersListView(ListView):
+    template_name = "myauth/users-list.html"
+    context_object_name = "users"
+    queryset = User.objects.select_related("profile").order_by("pk")
+
+
+class UserDetailView(DetailView):
+    template_name = "myauth/user-detail.html"
+    model = User
+    context_object_name = "target_user"
+
+    def get_queryset(self):
+        return User.objects.select_related("profile")
+
+
+class ProfileUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    model = Profile
+    form_class = ProfileUpdateForm
+    template_name = "myauth/profile-update.html"
+    context_object_name = "profile"
+
+    def test_func(self):
+        profile = self.get_object()
+        current_user = self.request.user
+        return current_user.is_staff or profile.user == current_user
+
+    def get_success_url(self):
+        return reverse("myauth:user-detail", kwargs={"pk": self.object.user.pk})
 
 
 class RegisterView(CreateView):
@@ -21,7 +80,7 @@ class RegisterView(CreateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        Profile.objects.create(user=self.object)
+        Profile.objects.get_or_create(user=self.object)
         username = form.cleaned_data.get("username")
         password = form.cleaned_data.get("password1")
         user = authenticate(
@@ -29,7 +88,8 @@ class RegisterView(CreateView):
             username=username,
             password=password,
         )
-        login(request=self.request, user=user)
+        if user is not None:
+            login(request=self.request, user=user)
         return response
 
 
