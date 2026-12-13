@@ -10,6 +10,11 @@ from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMix
 from .forms import ProductForm
 from .models import Product, Order, ProductImage
 
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.viewsets import ModelViewSet
+
+from .serializers import OrderSerializer, ProductSerializer
 
 class ShopIndexView(View):
     def get(self, request: HttpRequest) -> HttpResponse:
@@ -109,3 +114,30 @@ class ProductsDataExportView(View):
             for product in products
         ]
         return JsonResponse({"products": products_data})
+
+
+class ProductViewSet(ModelViewSet):
+    queryset = Product.objects.order_by("pk")
+    serializer_class = ProductSerializer
+    filter_backends = [
+        SearchFilter,
+        OrderingFilter,
+    ]
+    search_fields = ["name", "description"]
+    ordering_fields = ["pk", "name", "price", "discount"]
+
+
+class OrderViewSet(ModelViewSet):
+    queryset = (
+        Order.objects
+        .order_by("pk")
+        .select_related("user")
+        .prefetch_related("products")
+    )
+    serializer_class = OrderSerializer
+    filter_backends = [
+        DjangoFilterBackend,
+        OrderingFilter,
+    ]
+    filterset_fields = ["user", "promocode", "delivery_address"]
+    ordering_fields = ["pk", "created_at"]
