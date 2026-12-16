@@ -1,9 +1,15 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.db.models import QuerySet
-from django.http import HttpRequest
-
+from django.http import HttpRequest, HttpResponseRedirect
 from .models import Product, Order, ProductImage
 from .admin_mixins import ExportAsCSVMixin
+import csv
+from io import TextIOWrapper
+from django.contrib.auth.models import User
+from django.db import transaction
+from django.shortcuts import render
+from django.urls import path
+from .forms import CSVImportForm
 
 
 class OrderInline(admin.TabularInline):
@@ -74,6 +80,7 @@ class ProductInline(admin.StackedInline):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
+    change_list_template = "shopapp/orders_changelist.html"
     inlines = [
         ProductInline,
     ]
@@ -84,3 +91,57 @@ class OrderAdmin(admin.ModelAdmin):
 
     def user_verbose(self, obj: Order) -> str:
         return obj.user.first_name or obj.user.username
+
+    def import_csv(self, request: HttpRequest):
+        if request.method == "GET":
+            form = CSVImportForm()
+            context = {"form": form}
+            return render(request, "admin/csv_form.html", context)
+
+        form = CSVImportForm(request.POST, request.FILES)
+        if not form.is_valid():
+            return render(request, "admin/csv_form.html", {"form": form})
+
+        csv_file = TextIOWrapper(
+            form.cleaned_data["csv_file"].file,
+            encoding=request.encoding or "utf-8",
+        )
+        reader = csv.DictReader(csv_file)
+
+        created_count = 0
+        with transaction.atomic():
+            for row in reader:
+                user_id = int(row["user_id"])
+                user = User.objects.get(pk=user_id)
+                order = Order.objects.create(
+                    delivery_address=row.get("delivery_address", ""),
+                    promocode=row.get("promocode", ""),
+                    user=user,
+                )
+                raw_products = (row.get("products") or "").strip()
+                if raw_products:
+                    product_ids = [
+                        int(pid.strip())
+                        for pid in raw_products.split(";")
+                        if pid.strip()
+                    ]
+                    order.products.set(Product.objects.filter(pk__in=product_ids))
+                created_count += 1
+
+        self.message_user(
+            request,
+            f"Imported {created_count} orders from CSV.",
+            level=messages.SUCCESS,
+        )
+        return HttpResponseRedirect("..")
+
+    def get_urls(self):
+        urls = super().get_urls()
+        custom_urls = [
+            path(
+                "import-csv/",
+                self.admin_site.admin_view(self.import_csv),
+                name="shopapp_order_import_csv",
+            ),
+        ]
+        return custom_urls + urls

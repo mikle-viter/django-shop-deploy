@@ -14,6 +14,27 @@ from .forms import ProductForm
 from .models import Product, Order, ProductImage
 from .serializers import ProductSerializer
 
+from django.contrib.syndication.views import Feed
+
+
+class LatestProductsFeed(Feed):
+    title = "Shop products (latest)"
+    link = reverse_lazy("shopapp:products_list")
+    description = "Updates on changes and additions to shop products"
+
+    def items(self):
+        return (
+            Product.objects
+            .filter(archived=False)
+            .order_by("-created_at")[:5]
+        )
+
+    def item_title(self, item: Product):
+        return item.name
+
+    def item_description(self, item: Product):
+        return item.description
+
 
 class ProductViewSet(ModelViewSet):
     queryset = Product.objects.all()

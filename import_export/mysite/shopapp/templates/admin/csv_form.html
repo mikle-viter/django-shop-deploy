@@ -1,0 +1,13 @@
+{% extends 'admin/base_site.html' %}
+
+{% block content %}
+  <div>
+    <form action="." method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div>
+        <button type="submit">Upload CSV</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}
