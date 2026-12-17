@@ -18,7 +18,11 @@ from django_filters.rest_framework import DjangoFilterBackend
 from .common import save_csv_products
 from .forms import ProductForm
 from .models import Product, Order, ProductImage
-from .serializers import ProductSerializer
+from .serializers import ProductSerializer, OrderSerializer
+
+from django.contrib.auth.models import User
+from django.core.cache import cache
+from django.shortcuts import get_object_or_404
 
 
 class ProductViewSet(ModelViewSet):
@@ -178,3 +182,47 @@ class ProductsDataExportView(View):
             for product in products
         ]
         return JsonResponse({"products": products_data})
+
+
+class UserOrdersListView(LoginRequiredMixin, ListView):
+    model = Order
+    template_name = "shopapp/user_orders_list.html"
+    context_object_name = "orders"
+
+    def get_queryset(self):
+        user_id = self.kwargs["user_id"]
+        self.owner = get_object_or_404(User, pk=user_id)
+        return (
+            Order.objects
+            .filter(user=self.owner)
+            .select_related("user")
+            .prefetch_related("products")
+            .order_by("pk")
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["owner"] = self.owner
+        return context
+
+
+class UserOrdersExportView(View):
+    def get(self, request: HttpRequest, user_id: int) -> JsonResponse:
+        cache_key = f"user_{user_id}_orders_export"
+        cached_orders = cache.get(cache_key)
+
+        if cached_orders is not None:
+            return JsonResponse({"orders": cached_orders})
+
+        owner = get_object_or_404(User, pk=user_id)
+        orders = (
+            Order.objects
+            .filter(user=owner)
+            .select_related("user")
+            .prefetch_related("products")
+            .order_by("pk")
+        )
+        serialized_orders = OrderSerializer(orders, many=True).data
+        cache.set(cache_key, serialized_orders, timeout=300)
+
+        return JsonResponse({"orders": serialized_orders})
