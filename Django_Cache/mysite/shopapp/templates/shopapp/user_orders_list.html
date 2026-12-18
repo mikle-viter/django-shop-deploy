@@ -6,7 +6,7 @@ Orders of {{ owner.username }}
 {% endblock %}
 
 {% block body %}
-{% if orders %}
+{% if has_orders %}
 <h1>Пользователь {% firstof owner.first_name owner.username %} выполнил следующие заказы</h1>
 {% else %}
 <h1>У пользователя {% firstof owner.first_name owner.username %} ещё нет заказов</h1>
