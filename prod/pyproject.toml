@@ -11,7 +11,7 @@ django = "==4.2.*"
 djangorestframework = "==3.14.*"
 django-filter = "==22.1"
 django-debug-toolbar = "==4.0.*"
-pillow = "==9.4.*"
+pillow = "^13.0.0"
 gunicorn = ">=21.2,<23.0"
 
 [build-system]
